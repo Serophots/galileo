@@ -630,7 +630,7 @@ impl WgpuRenderer {
             }
         }
 
-        let data = buffer_slice.get_mapped_range();
+        let data = buffer_slice.get_mapped_range().unwrap(/*TODO */);
         let mut pixels = vec![
             0u8;
             (render_target_size.width() * render_target_size.height() * RGBA_BYTES_PER_PIXEL)
