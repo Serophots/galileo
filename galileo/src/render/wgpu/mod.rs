@@ -85,9 +85,9 @@ impl RenderTargetTexture<'_> {
         }
     }
 
-    fn present(self) {
+    fn present(self, queue: &Queue) {
         match self {
-            RenderTargetTexture::Surface(t) => t.present(),
+            RenderTargetTexture::Surface(t) => queue.present(t),
             RenderTargetTexture::Texture(_) => {}
         }
     }
@@ -138,6 +138,7 @@ impl WgpuRenderer {
                 power_preference: wgpu::PowerPreference::default(),
                 compatible_surface: None,
                 force_fallback_adapter: false,
+                apply_limit_buckets: false,
             })
             .await
             .ok()?;
@@ -297,6 +298,7 @@ impl WgpuRenderer {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 compatible_surface: Some(&surface),
                 force_fallback_adapter: false,
+                apply_limit_buckets: false,
             })
             .await
             .ok()?;
@@ -313,6 +315,7 @@ impl WgpuRenderer {
         SurfaceConfiguration {
             usage: TextureUsages::RENDER_ATTACHMENT,
             format: TARGET_TEXTURE_FORMAT,
+            color_space: wgpu::SurfaceColorSpace::Auto,
             width: size.width(),
             height: size.height(),
             present_mode: surface_caps.present_modes[0],
@@ -703,7 +706,7 @@ impl WgpuRenderer {
 
         self.render_to_texture_view(map, &view);
 
-        texture.present();
+        texture.present(&self.queue);
 
         Ok(())
     }
